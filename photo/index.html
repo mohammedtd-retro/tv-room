@@ -283,6 +283,13 @@ function loadYT(c){
     },900);
   });
 }
+var warmEl=null;
+function warmNext(){
+  var nx=CHANNELS[(ch+1)%CHANNELS.length]; if(!nx||!nx.src||/youtube/.test(nx.src)) return;
+  if(warmEl){ warmEl.removeAttribute('src'); warmEl.load(); }
+  warmEl=document.createElement('video');
+  warmEl.preload='metadata'; warmEl.muted=true; warmEl.src=nx.src;
+}
 function tuneTo(next){
   if(turning) return; turning=true;
   var c=CHANNELS[next];
@@ -306,8 +313,14 @@ function tuneTo(next){
 function stepCh(dir){ tuneTo((ch+dir+CHANNELS.length)%CHANNELS.length); }
 function stepVol(dir){ vol=Math.max(0,Math.min(VOLMAX,vol+dir)); if(!soundOn) setSound(true); applyVol(); showBar(); }
 
-/* the snow is the set's face until a picture is actually moving */
-v.addEventListener('playing',hideSnow);
+/* the snow is the set's face until a picture is actually moving.
+   'playing' alone is not enough: a file Chrome cannot decode, or one whose
+   first frame has not arrived, plays audio over a black tube. Wait for pixels. */
+function faceCheck(){ if(v.videoWidth>0 && !v.paused) hideSnow(); }
+v.addEventListener('playing',faceCheck);
+v.addEventListener('loadeddata',faceCheck);
+v.addEventListener('timeupdate',faceCheck);
+setTimeout(warmNext,4000);
 ['pause','waiting','ended'].forEach(function(ev){ v.addEventListener(ev,function(){ snow.classList.add('on'); }); });
 
 /* glass = play / pause, nothing drawn over it */
