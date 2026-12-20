@@ -161,15 +161,16 @@ place(); addEventListener('resize',place);
 var v=document.getElementById('v'), glass=document.getElementById('glass');
 var snow=document.getElementById('snow'), rollEl=document.getElementById('roll');
 var bar=document.getElementById('bar'), segsCh=document.getElementById('segsCh'), segsVol=document.getElementById('segsVol'), segsCol=document.getElementById('segsCol');
+function A(id,f){ return 'https://archive.org/download/'+id+'/'+encodeURIComponent(f); }
 var CHANNELS=[
-  {name:'١', yt:'63qUGplNn2E'},   // اعلانات مصرية قديمة
-  {name:'٢', yt:'lYxUFCBlkGg'},   // إشهار مغربي - زيت عافية
-  {name:'٣', yt:'CE1Z7GGkbwA'},   // إشهار مغربي - مركز الطماطم عيشة
-  {name:'٤', yt:'Wl6O3h5Fln0'},   // إشهار تونسي قديم
-  {name:'٥', yt:'KNIZ_12uw94'},   // طرب الملحون - أرشيف القناة الأولى
-  {name:'٦', yt:'NHe734yjHRM'},   // كليلة ودمنة مدبلج
-  {name:'٧', yt:'RrBor_BkQAk'},   // الحرم 1965
-  {name:'٨', src:'clip.mp4'}      // Duck and Cover 1951 - محلي
+  {name:'١', src:A('20261117_20261117_1326','اعلانات الفروتي و كريم كراميل و مستر كافيه ةخليط الكيك - رياض فود.mp4')},
+  {name:'٢', src:A('e7oalhasan4_gmail_1_201309','اعلان 1.mp4')},
+  {name:'٣', src:A('e7oalhasan4_gmail_2_201309','اعلان 2.mp4')},
+  {name:'٤', src:A('20260601_20260601_0111','اعلان ماوكلي فتى الادغال و اطيب علكة للاطفال.mp4')},
+  {name:'٥', src:A('ohLeiDeethu5zet4ohch','كليلة ودمنة - باب بعثة بروزيه إلى بلاد الهند-wSfyNGh_MsA-nomusic.mp4')},
+  {name:'٦', src:A('20200427_20200427_1313','من روائع الملحون.mp4')},
+  {name:'٧', src:A('20230510_20230510_1349','الفيلم النادر طريق الأمل بطولة فاتن حمامة.mp4')},
+  {name:'٨', src:'clip.mp4'}
 ];
 var ch=0, vol=6, VOLMAX=10, barTimer=null, turning=false;
 var COLOUR=5, COLV=10, colSent=5;   // 0..10 -> colour 0..200, 5 = neutral
@@ -216,11 +217,12 @@ function sizeYT(){
   var gr=document.getElementById('glass').getBoundingClientRect();
   var w=Math.round(gr.width), h=Math.round(gr.height);
   var M=1.18, vh=Math.max(h*M, w*M*9/16), vw=vh*16/9;
-  f.style.position='absolute'; f.style.width=vw+'px'; f.style.height=vh+'px';
-  f.style.left=((w-vw)/2)+'px'; f.style.top=((h-vh)/2)+'px';
+  var bar=Math.round(vh*0.17), H=vh+2*bar;   /* the bars carry YouTube's title strip and logo; the mask crops them away */
+  f.style.position='absolute'; f.style.width=vw+'px'; f.style.height=H+'px';
+  f.style.left=((w-vw)/2)+'px'; f.style.top=((h-H)/2)+'px';
   var ifr=f.querySelector('iframe');
-  if(ifr){ ifr.style.width=vw+'px'; ifr.style.height=vh+'px';
-    ifr.setAttribute('width',Math.round(vw)); ifr.setAttribute('height',Math.round(vh)); }
+  if(ifr){ ifr.style.width=vw+'px'; ifr.style.height=H+'px';
+    ifr.setAttribute('width',Math.round(vw)); ifr.setAttribute('height',Math.round(H)); }
 }
 function hideSnow(){ clearTimeout(snowTimer); snow.classList.remove('on'); }
 function ensureYT(cb){
@@ -239,9 +241,11 @@ function ensureYT(cb){
       events:{
         onReady:function(){ __t.ready=Math.round(performance.now()); sizeYT();
           var q=ytQueue; ytQueue=[]; for(var i=0;i<q.length;i++){ try{q[i]()}catch(e){} } },
-        onError:function(e){ __t.error=e.data; hideSnow(); },
+        onError:function(e){ __t.error=e.data; snow.classList.add('on'); },
         onStateChange:function(e){
-          if(e.data===1){ __t.playing=Math.round(performance.now()); hideSnow(); }
+          var st=e.data;
+          if(st===1){ __t.playing=Math.round(performance.now()); hideSnow(); }
+          else if(st===2||st===3||st===5||st===0){ snow.classList.add('on'); }
         }
       }});
   }
@@ -261,7 +265,7 @@ function setSound(on){
 }
 function loadYT(c){
   v.pause(); v.style.display='none';
-  snow.classList.add('on'); clearTimeout(snowTimer); snowTimer=setTimeout(hideSnow,8000);
+  snow.classList.add('on'); clearTimeout(snowTimer); snowTimer=setTimeout(hideSnow,20000);
   __t.tune=Math.round(performance.now());
   ensureYT(function(){
     sizeYT();
@@ -289,7 +293,7 @@ function tuneTo(next){
     else if(c.yt){ loadYT(c); }
     else{
       if(ytReady()){ try{ ytPlayer.pauseVideo(); }catch(e){} }
-      snow.classList.remove('on');
+      snow.classList.add('on'); clearTimeout(snowTimer); snowTimer=setTimeout(hideSnow,20000);
       v.style.display='';
       if(v.getAttribute('src')!==c.src){ v.setAttribute('src',c.src); }
       v.currentTime=0; v.muted=!soundOn; v.play().catch(function(){});
@@ -300,6 +304,10 @@ function tuneTo(next){
 }
 function stepCh(dir){ tuneTo((ch+dir+CHANNELS.length)%CHANNELS.length); }
 function stepVol(dir){ vol=Math.max(0,Math.min(VOLMAX,vol+dir)); if(!soundOn) setSound(true); applyVol(); showBar(); }
+
+/* the snow is the set's face until a picture is actually moving */
+v.addEventListener('playing',hideSnow);
+['pause','waiting','ended'].forEach(function(ev){ v.addEventListener(ev,function(){ snow.classList.add('on'); }); });
 
 /* glass = play / pause, nothing drawn over it */
 glass.addEventListener('click',function(){
