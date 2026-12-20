@@ -320,7 +320,8 @@ window.__state=function(){
   function post(){
     try{
       var st=window.__state();
-      var o={type:'tvroom:state', from:'photo', ch:st.ch, vol:st.vol*10, muted:st.muted};
+      var o={type:'tvroom:state', from:'photo', ch:st.ch, vol:st.vol*10, muted:st.muted,
+             ids:CHANNELS.slice(0,6).map(function(c){return c.yt||null;})};
       var k=JSON.stringify(o); if(k===last) return; last=k;
       parent.postMessage(o,'*');
     }catch(e){}
@@ -335,6 +336,14 @@ window.__state=function(){
       if(nv!==vol){ vol=nv; if(!soundOn) setSound(true); applyVol(); paintBar(); }
     }
     if(typeof d.muted==='boolean'){ setSound(!d.muted); }
+    if(Object.prototype.toString.call(d.ids)==='[object Array]'){
+      for(var i=0;i<6 && i<d.ids.length;i++){
+        if(d.ids[i] && CHANNELS[i] && CHANNELS[i].yt!==d.ids[i]){
+          CHANNELS[i]={name:CHANNELS[i].name, yt:d.ids[i]};
+          if(ch===i) tuneTo(i);
+        }
+      }
+    }
   });
 })();
 </script></body></html>
