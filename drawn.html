@@ -2346,6 +2346,14 @@ function shelfHTML(tv) {
     step: function(d){ stepChannel(d); },
     vol: function(p){ state.volume = Math.max(0, Math.min(100, Math.round(p))); if (state.volume>0) state.muted=false; applyVolume(); },
     mute: function(m){ state.muted = !!m; applyVolume(); },
+    pause: function(){ if(state.mode==='yt' && yt){ try{ if(yt.getPlayerState()===1) yt.pauseVideo(); }catch(e){} }
+                       else if(state.mode==='demo' && demo){ try{ demo.pause(); }catch(e){} }
+                       try{ updatePauseBtn(); }catch(e){} },
+    resume: function(){ if(state.mode==='yt' && yt){ try{ if(yt.getPlayerState()!==1) yt.playVideo(); }catch(e){} }
+                        else if(state.mode==='demo' && demo){ try{ demo.play().catch(function(){}); }catch(e){} }
+                        try{ updatePauseBtn(); }catch(e){} },
+    playing: function(){ try{ if(state.mode==='yt' && yt) return yt.getPlayerState(); }catch(e){}
+                          if(state.mode==='demo' && demo) return demo.paused?2:1; return null; },
     colour: function(v){ state.colour = Math.max(0, Math.min(200, Math.round(v))); applyColour(); applyKnobs(); },
     setSlot: function(i, id){ if (i<0 || i>=CH_N) return; if (!id) return;
       channels[i] = {id:id, title:''}; writeChannels(); renderChannels();
@@ -2981,6 +2989,10 @@ function shelfHTML(tv) {
     try{ parent.postMessage(o,'*'); }catch(e){}
   }
   setInterval(post, 400);
+  addEventListener('message', function(e){ var d=e.data||{};
+    if(d.type!=='tvroom:visible') return;
+    try{ d.visible ? window.__drawn.resume() : window.__drawn.pause(); }catch(err){}
+  });
   addEventListener('message', function(e){
     var d=e.data||{};
     if(d.type!=='tvroom:state' || d.from==='drawn') return;

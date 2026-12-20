@@ -36,8 +36,8 @@
 </head>
 <body>
 <div id="track">
-  <div class="panel"><iframe id="fPhoto" src="photo/?v=6" title="الغرفة الفوتوغرافية" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
-  <div class="panel"><iframe id="fDrawn" src="drawn.html?v=6" title="الغرفة المرسومة" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
+  <div class="panel"><iframe id="fPhoto" src="photo/?v=7" title="الغرفة الفوتوغرافية" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
+  <div class="panel"><iframe id="fDrawn" src="drawn.html?v=7" title="الغرفة المرسومة" allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
 </div>
 <div id="hint"></div>
 <div id="pill" role="tablist" aria-label="الغرف">
@@ -67,9 +67,17 @@
     setTimeout(function(){ hint.classList.remove('on'); }, 4200);
     try{ localStorage.setItem('tvroom.hint.'+k,'1'); }catch(e){}
   }
+  var frames=[document.getElementById('fPhoto'), document.getElementById('fDrawn')];
+  function sendVis(k, vis){
+    var f=frames[k];
+    if(f && f.contentWindow){ try{ f.contentWindow.postMessage({type:'tvroom:visible', visible:vis},'*'); }catch(e){} }
+  }
   function go(k, quiet){
+    var prev=i;
     i=Math.max(0,Math.min(1,k));
     paint();
+    if(prev!==i){ sendVis(prev,false); }   // pause the room he is leaving first
+    sendVis(i,true);                        // then let the room he arrives in play
     if(!quiet) hintFor(i);
   }
   thumbs.forEach(function(t){
@@ -119,6 +127,9 @@
     }
   });
 
+  frames.forEach(function(f,k){
+    f.addEventListener('load',function(){ sendVis(k, k===i); });
+  });
   paint();
   setTimeout(function(){ hintFor(0); }, 900);
   window.tvroom={go:go, index:function(){return i;}};
