@@ -368,7 +368,7 @@ document.addEventListener('pointerdown', function(){ clearTimeout(window.__intro
 (function startFirst(){
   var c=CHANNELS[0]; ch=0; paintBar();
   if(c.yt){ loadYT(c); }
-  else { v.style.display=''; v.muted=true; v.play().catch(function(){}); }
+  else { v.style.display=''; if(v.getAttribute('src')!==c.src){ v.setAttribute('src',c.src); } v.muted=true; v.play().catch(function(){}); }
 })();
 
 window.__state=function(){
@@ -423,14 +423,6 @@ addEventListener('message',function(e){
     if(typeof d.colour==='number'){
       var nc=Math.max(0,Math.min(COLV,Math.round(d.colour/20)));
       if(nc!==COLOUR){ COLOUR=nc; colSent=nc; applyColour(); paintBar(); }
-    }
-    if(Object.prototype.toString.call(d.ids)==='[object Array]'){
-      for(var i=0;i<6 && i<d.ids.length;i++){
-        if(d.ids[i] && CHANNELS[i] && CHANNELS[i].yt!==d.ids[i]){
-          CHANNELS[i]={name:CHANNELS[i].name, yt:d.ids[i]};
-          if(ch===i) tuneTo(i);
-        }
-      }
     }
   });
 })();
