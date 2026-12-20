@@ -19,6 +19,13 @@
   #glass video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
      transform:scale(1.02);pointer-events:none}
   #yt{position:absolute;inset:0;pointer-events:none}
+  #pic{position:absolute;inset:0;
+     filter:saturate(var(--sat,1)) sepia(var(--sep,0)) contrast(var(--con,1)) brightness(var(--bri,1));
+     animation:hdrift 9s ease-in-out infinite;will-change:filter,transform}
+  @keyframes hdrift{0%,100%{transform:translate3d(calc(var(--dx,.6) * -1px),0,0)}
+                    50%{transform:translate3d(calc(var(--dx,.6) * 1px),0,0)}}
+  #bar .row.col{pointer-events:auto}
+  #bar .seg{cursor:pointer}
   video::-webkit-media-controls,video::-webkit-media-controls-overlay-cast-button,
   video::-internal-media-controls-overlay-cast-button,video::-webkit-media-controls-start-playback-button,
   video::-webkit-media-controls-panel{display:none!important;opacity:0!important}
@@ -72,15 +79,18 @@
   <img id="room" src="room-herscheid.jpg" alt="">
   <div class="grade"></div>
   <div id="glass" tabindex="0" role="button" aria-label="تشغيل أو إيقاف الصورة">
-    <video id="v" src="clip.mp4" muted loop playsinline disablepictureinpicture
-      controlslist="nodownload noplaybackrate noremoteplayback"></video>
-    <div id="yt"></div>
+    <div id="pic">
+      <video id="v" src="clip.mp4" muted loop playsinline disablepictureinpicture
+        controlslist="nodownload noplaybackrate noremoteplayback"></video>
+      <div id="yt"></div>
+    </div>
     <div class="snow" id="snow"></div>
     <div class="scan"></div><div class="vig"></div><div class="gloss"></div>
     <div class="roll" id="roll"></div>
     <div id="bar">
       <div class="row"><span class="lbl">CH</span><div class="segs" id="segsCh"></div></div>
       <div class="row"><span class="lbl">VOL</span><div class="segs" id="segsVol"></div></div>
+      <div class="row col"><span class="lbl">COL</span><div class="segs" id="segsCol"></div></div>
     </div>
   </div>
   <div class="ring" id="ringCh"></div><button class="hot" id="hotCh" aria-label="مفتاح القنوات"></button>
@@ -139,7 +149,7 @@ place(); addEventListener('resize',place);
 /* ---------- the controls ---------- */
 var v=document.getElementById('v'), glass=document.getElementById('glass');
 var snow=document.getElementById('snow'), rollEl=document.getElementById('roll');
-var bar=document.getElementById('bar'), segsCh=document.getElementById('segsCh'), segsVol=document.getElementById('segsVol');
+var bar=document.getElementById('bar'), segsCh=document.getElementById('segsCh'), segsVol=document.getElementById('segsVol'), segsCol=document.getElementById('segsCol');
 var CHANNELS=[
   {name:'١', yt:'63qUGplNn2E'},   // اعلانات مصرية قديمة
   {name:'٢', yt:'lYxUFCBlkGg'},   // إشهار مغربي - زيت عافية
@@ -151,16 +161,38 @@ var CHANNELS=[
   {name:'٨', src:'clip.mp4'}      // Duck and Cover 1951 - محلي
 ];
 var ch=0, vol=6, VOLMAX=10, barTimer=null, turning=false;
+var COLOUR=5, COLV=10, colSent=5;   // 0..10 -> colour 0..200, 5 = neutral
 
 function drawSegs(box,n,lit){var h='';for(var i=0;i<n;i++)h+='<span class="seg'+(i<lit?' lit':'')+'"></span>';box.innerHTML=h;}
 function paintBar(){
   drawSegs(segsCh,CHANNELS.length,ch+1);
   drawSegs(segsVol,VOLMAX,vol);
+  drawSegs(segsCol,COLV+1,COLOUR+1);
+}
+/* the colour control: 0 = black and white, 5 = neutral, 10 = over-saturated.
+   the era look (warm cast, contrast, horizontal drift) rides on the same value. */
+function applyColour(){
+  var C=COLOUR*20;
+  var g=document.getElementById('glass');
+  g.style.setProperty('--sat',(C/100).toFixed(3));
+  g.style.setProperty('--sep',(0.16*C/200).toFixed(3));
+  g.style.setProperty('--con',(1+0.10*Math.max(0,C-100)/100).toFixed(3));
+  g.style.setProperty('--bri',(1+0.02*(C-100)/100).toFixed(3));
+  g.style.setProperty('--dx',(0.25+1.15*C/200).toFixed(2));
 }
 function showBar(){
   paintBar(); bar.classList.add('on');
   clearTimeout(barTimer); barTimer=setTimeout(function(){bar.classList.remove('on');},1600);
 }
+bar.addEventListener('click',function(e){ e.stopPropagation(); showBar(); });
+bar.addEventListener('pointerenter',function(){ clearTimeout(barTimer); bar.classList.add('on'); });
+bar.addEventListener('pointerleave',function(){ clearTimeout(barTimer); barTimer=setTimeout(function(){bar.classList.remove('on');},900); });
+segsCol.addEventListener('click',function(e){
+  var i=[].indexOf.call(this.children,e.target);
+  if(i<0) return;
+  COLOUR=Math.max(0,Math.min(COLV,i));
+  applyColour(); paintBar(); showBar(); e.stopPropagation();
+});
 
 /* ---------- youtube, lazily ---------- */
 var ytPlayer=null, ytLoading=false, ytQueue=[], snowTimer=null, soundOn=false;
@@ -298,7 +330,7 @@ wireKnob('hotCh','ringCh',function(d){stepCh(d);},function(s){stepCh(s>0?-1:1);}
 wireKnob('hotVol','ringVol',function(d){stepVol(d);},function(s){stepVol(s>0?-1:1);});
 
 /* start on channel one */
-applyVol(); paintBar();
+applyVol(); applyColour(); paintBar();
 (function startFirst(){
   var c=CHANNELS[0]; ch=0; paintBar();
   if(c.yt){ loadYT(c); }
@@ -309,7 +341,7 @@ window.__state=function(){
   var c=CHANNELS[ch], yt=null;
   if(ytReady()){ try{ yt={state:ytPlayer.getPlayerState(), vid:(ytPlayer.getVideoData()||{}).video_id,
                          title:(ytPlayer.getVideoData()||{}).title, t:+ytPlayer.getCurrentTime().toFixed(1)}; }catch(e){} }
-  return {ch:ch,vol:vol,volReal:+v.volume.toFixed(2),muted:!soundOn,dead:!!c.dead,
+  return {ch:ch,vol:vol,col:COLOUR,colour:COLOUR*20,volReal:+v.volume.toFixed(2),muted:!soundOn,dead:!!c.dead,
     kind:c.yt?'yt':(c.src?'file':'dead'), paused:v.paused, src:v.getAttribute('src'),
     snow:snow.classList.contains('on'), barOn:bar.classList.contains('on'), yt:yt, t:window.__t};
 };
@@ -322,6 +354,7 @@ window.__state=function(){
       var st=window.__state();
       var o={type:'tvroom:state', from:'photo', ch:st.ch, vol:st.vol*10, muted:st.muted,
              ids:CHANNELS.slice(0,6).map(function(c){return c.yt||null;})};
+      if(COLOUR!==colSent){ o.colour=COLOUR*20; colSent=COLOUR; }
       var k=JSON.stringify(o); if(k===last) return; last=k;
       parent.postMessage(o,'*');
     }catch(e){}
@@ -336,6 +369,10 @@ window.__state=function(){
       if(nv!==vol){ vol=nv; if(!soundOn) setSound(true); applyVol(); paintBar(); }
     }
     if(typeof d.muted==='boolean'){ setSound(!d.muted); }
+    if(typeof d.colour==='number'){
+      var nc=Math.max(0,Math.min(COLV,Math.round(d.colour/20)));
+      if(nc!==COLOUR){ COLOUR=nc; colSent=nc; applyColour(); paintBar(); }
+    }
     if(Object.prototype.toString.call(d.ids)==='[object Array]'){
       for(var i=0;i<6 && i<d.ids.length;i++){
         if(d.ids[i] && CHANNELS[i] && CHANNELS[i].yt!==d.ids[i]){
