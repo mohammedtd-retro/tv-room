@@ -161,16 +161,16 @@ place(); addEventListener('resize',place);
 var v=document.getElementById('v'), glass=document.getElementById('glass');
 var snow=document.getElementById('snow'), rollEl=document.getElementById('roll');
 var bar=document.getElementById('bar'), segsCh=document.getElementById('segsCh'), segsVol=document.getElementById('segsVol'), segsCol=document.getElementById('segsCol');
-function A(id,f){ return 'https://archive.org/download/'+id+'/'+encodeURIComponent(f); }
+function A(id,f){ return 'https://archive.org/download/'+id+'/'+f.split('/').map(encodeURIComponent).join('/'); }
+var C='youssef-chahine-collection-1950-2007';
 var CHANNELS=[
-  {name:'١', src:A('20261117_20261117_1326','اعلانات الفروتي و كريم كراميل و مستر كافيه ةخليط الكيك - رياض فود.mp4')},
-  {name:'٢', src:A('e7oalhasan4_gmail_1_201309','اعلان 1.mp4')},
-  {name:'٣', src:A('e7oalhasan4_gmail_2_201309','اعلان 2.mp4')},
-  {name:'٤', src:A('20260601_20260601_0111','اعلان ماوكلي فتى الادغال و اطيب علكة للاطفال.mp4')},
-  {name:'٥', src:A('ohLeiDeethu5zet4ohch','كليلة ودمنة - باب بعثة بروزيه إلى بلاد الهند-wSfyNGh_MsA-nomusic.mp4')},
-  {name:'٦', src:A('20200427_20200427_1313','من روائع الملحون.mp4')},
-  {name:'٧', src:A('20230510_20230510_1349','الفيلم النادر طريق الأمل بطولة فاتن حمامة.mp4')},
-  {name:'٨', src:'clip.mp4'}
+  {name:'١', src:A(C,'(1958) Cairo Station/Cairo.Station.1958.ARABIC.1080p.WEBRip.x265-VXT/Cairo.Station.1958.ARABIC.1080p.WEBRip.x265-VXT.mp4')},
+  {name:'٢', src:A(C,'(1954) The Blazing Sun/The.Blazing.Sun.1954.ARABIC.1080p.WEBRip.x265-VXT/The.Blazing.Sun.1954.ARABIC.1080p.WEBRip.x265-VXT.mp4')},
+  {name:'٣', src:A('the-land-1970-egypt','The Land (1970) 1080p WEB-DL.mp4')},
+  {name:'٤', src:A(C,'(1950) Baba Amin/Baba.Amin.1950.1080p.CRIT.WEB-DL.AAC2.0.x264-cinepth/Baba.Amin.1950.1080p.CRIT.WEB-DL.AAC2.0.x264-cinepth.mp4')},
+  {name:'٥', src:A('emotionvideo-tv-al-zawga-al-taniya-1967-720p-web-dl-dr-ea-mtn-generic-embed-cfszogwccy-6p-857','Emotionvideo_Tv_Al-Zawga_Al-Taniya_1967_720p_WEB-DL-DrEaMTN-generic-embed-cfszogwccy6p-857.mp4')},
+  {name:'٦', src:A('20230510_20230510_1349','الفيلم النادر طريق الأمل بطولة فاتن حمامة.mp4')},
+  {name:'٧', src:'clip.mp4'}
 ];
 var ch=0, vol=6, VOLMAX=10, barTimer=null, turning=false;
 var COLOUR=5, COLV=10, colSent=5;   // 0..10 -> colour 0..200, 5 = neutral
