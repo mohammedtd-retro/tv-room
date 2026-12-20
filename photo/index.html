@@ -52,14 +52,15 @@
     100%{transform:scale(1.02) translateY(0);filter:brightness(1)}}
 
   /* the bar, inside the glass, picture controls only */
-  #bar{position:absolute;left:8%;bottom:15%;pointer-events:none;opacity:0;transition:opacity .45s;
-     font:600 13px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#f6e9c6;
-     text-shadow:0 0 6px rgba(255,225,170,.55),0 1px 2px rgba(0,0,0,.9);letter-spacing:.14em}
+  #bar{position:absolute;left:9%;bottom:6%;pointer-events:none;opacity:0;transition:opacity .45s;
+     font:600 11px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#f6e9c6;
+     text-shadow:0 0 6px rgba(255,225,170,.55),0 1px 2px rgba(0,0,0,.9);letter-spacing:.12em;
+     height:38px;display:flex;flex-direction:column;justify-content:flex-end}
   #bar.on{opacity:1}
-  #bar .row{display:flex;align-items:center;gap:7px;margin-top:6px;direction:ltr}
-  #bar .lbl{opacity:.72;font-size:9px;min-width:22px}
+  #bar .row{display:flex;align-items:center;gap:6px;margin-top:3px;direction:ltr;height:11px}
+  #bar .lbl{opacity:.72;font-size:8px;min-width:19px}
   #bar .segs{display:flex;gap:2px}
-  #bar .seg{width:9px;height:12px;background:rgba(246,233,198,.24);box-shadow:inset 0 0 0 1px rgba(246,233,198,.25)}
+  #bar .seg{width:7px;height:9px;background:rgba(246,233,198,.24);box-shadow:inset 0 0 0 1px rgba(246,233,198,.25)}
   #bar .seg.lit{background:#f6e9c6;box-shadow:0 0 6px rgba(255,225,170,.75)}
 
   /* photographed knobs: invisible hotspots, a ring only on hover or press */
