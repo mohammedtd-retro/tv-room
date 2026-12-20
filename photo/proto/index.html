@@ -157,7 +157,8 @@ function applyVol(){ v.volume=Math.max(0,Math.min(1,vol/VOLMAX)); }
 var ytPlayer=null, ytLoading=false, ytPending=null, snowTimer=null;
 function sizeYT(){
   var host=document.getElementById('yt');
-  var w=host.clientWidth, h=host.clientHeight;
+  var gr=document.getElementById('glass').getBoundingClientRect();
+  var w=Math.round(gr.width), h=Math.round(gr.height);
   var f=document.getElementById('ytframe');
   if(!f) return;
   var vw=Math.max(w, h*16/9), vh=Math.max(h, w*9/16);
@@ -179,7 +180,7 @@ function loadYT(cb){
     var d=document.createElement('div'); d.id='ytframe'; host.appendChild(d);
     sizeYT();
     ytPlayer=new YT.Player('ytframe',{width:'100%',height:'100%',videoId:'',
-      playerVars:{controls:0,rel:0,playsinline:1,disablekb:1,iv_load_policy:3,fs:0,modestbranding:1,origin:location.origin},
+      playerVars:{controls:0,rel:0,playsinline:1,disablekb:1,iv_load_policy:3,fs:0,modestbranding:1,cc_load_policy:0,origin:location.origin},
       events:{
         onReady:function(){ __t.ready=Math.round(performance.now()); sizeYT();
           if(ytPending){ var f=ytPending; ytPending=null; f(); } },
@@ -207,6 +208,7 @@ function tuneTo(next){
       v.style.visibility='hidden';
       loadYT(function(){
         __t.loadStart=Math.round(performance.now());
+        sizeYT(); setTimeout(sizeYT,350); setTimeout(sizeYT,1200);
         ytPlayer.loadVideoById(c.yt); ytPlayer.mute(); ytPlayer.playVideo();
       });
     }
