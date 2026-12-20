@@ -141,11 +141,11 @@ var v=document.getElementById('v'), glass=document.getElementById('glass');
 var snow=document.getElementById('snow'), rollEl=document.getElementById('roll');
 var bar=document.getElementById('bar'), segsCh=document.getElementById('segsCh'), segsVol=document.getElementById('segsVol');
 var CHANNELS=[
-  {name:'١', yt:'63qUGplNn2E'},   // إشهارات مصرية قديمة
+  {name:'١', yt:'63qUGplNn2E'},   // اعلانات مصرية قديمة
   {name:'٢', yt:'lYxUFCBlkGg'},   // إشهار مغربي - زيت عافية
-  {name:'٣', yt:'-zIagnza4DA'},   // ان فوكس - القناة الثانية 1990
-  {name:'٤', yt:'rdWSDCzCvyw'},   // أول بث للتلفزة التونسية 1966
-  {name:'٥', yt:'rlx6YcYVsC0'},   // ثمن الخوف - الحلقة الأولى
+  {name:'٣', yt:'CE1Z7GGkbwA'},   // إشهار مغربي - مركز الطماطم عيشة
+  {name:'٤', yt:'Wl6O3h5Fln0'},   // إشهار تونسي قديم
+  {name:'٥', yt:'KNIZ_12uw94'},   // طرب الملحون - أرشيف القناة الأولى
   {name:'٦', yt:'NHe734yjHRM'},   // كليلة ودمنة مدبلج
   {name:'٧', yt:'RrBor_BkQAk'},   // الحرم 1965
   {name:'٨', src:'clip.mp4'}      // Duck and Cover 1951 - محلي
@@ -224,6 +224,13 @@ function loadYT(c){
     try{ ytPlayer.setVolume(Math.round(vol/VOLMAX*100)); }catch(e){}
     if(soundOn){ try{ ytPlayer.unMute(); }catch(e){} } else { try{ ytPlayer.mute(); }catch(e){} }
     ytPlayer.playVideo();
+    var tries=0, kick=setInterval(function(){
+      if(!ytReady()){ return; }
+      tries++;
+      var st=0; try{ st=ytPlayer.getPlayerState(); }catch(e){}
+      if(st===1||st===3||tries>8){ clearInterval(kick); return; }
+      try{ ytPlayer.playVideo(); }catch(e){}
+    },900);
   });
 }
 function tuneTo(next){
