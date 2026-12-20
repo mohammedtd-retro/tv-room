@@ -4,7 +4,7 @@
 <style>
   html,body{margin:0;height:100%;background:#0b0806;overflow:hidden;
     -webkit-tap-highlight-color:transparent;user-select:none}
-  #stage{position:fixed;inset:0;height:100dvh;overflow:hidden;overscroll-behavior:none}
+  #stage{position:fixed;inset:0;overflow:hidden}
   #room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
         filter:brightness(.50) contrast(1.10) saturate(.92) sepia(.28) hue-rotate(-7deg)}
   .grade{position:absolute;inset:0;pointer-events:none;
@@ -70,7 +70,7 @@
   <img id="room" src="room-herscheid.jpg" alt="">
   <div class="grade"></div>
   <div id="glass" tabindex="0" role="button" aria-label="تشغيل أو إيقاف الصورة">
-    <video id="v" src="clip.mp4" muted loop playsinline autoplay preload="auto" disablepictureinpicture
+    <video id="v" src="clip.mp4" muted loop playsinline autoplay disablepictureinpicture
       controlslist="nodownload noplaybackrate noremoteplayback"></video>
     <div class="snow" id="snow"></div>
     <div class="scan"></div><div class="vig"></div><div class="gloss"></div>
@@ -82,7 +82,7 @@
   </div>
   <div class="ring" id="ringCh"></div><button class="hot" id="hotCh" aria-label="مفتاح القنوات"></button>
   <div class="ring" id="ringVol"></div><button class="hot" id="hotVol" aria-label="مفتاح الصوت"></button>
-  <div id="mast"><small>1950 &mdash; 1990</small>غرفة التلفاز القديم</div>
+  <div id="mast"><small>١٩٥٣ &mdash; ١٩٩٩</small>غرفة التلفاز القديم</div>
 </div>
 <script>
 var NAT={w:2400,h:1600};
@@ -208,13 +208,7 @@ wireKnob('hotCh','ringCh',function(d){stepCh(d);},function(s){stepCh(s>0?-1:1);}
 function volStep(d){ if(v.muted){ v.muted=false; } stepVol(d); }
 wireKnob('hotVol','ringVol',volStep,function(s){volStep(s>0?-1:1);});
 
-applyVol(); paintBar();
-function kick(){ if(CHANNELS[ch].dead) return; var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }
-kick();
-v.addEventListener('canplay',kick);
-v.addEventListener('loadeddata',kick);
-document.addEventListener('visibilitychange',function(){ if(!document.hidden) kick(); });
-setTimeout(kick,300); setTimeout(kick,1200);
+applyVol(); paintBar(); v.play().catch(function(){});
 window.__state=function(){return {ch:ch,vol:vol,volReal:+v.volume.toFixed(2),muted:v.muted,dead:!!CHANNELS[ch].dead,
   paused:v.paused,src:v.getAttribute('src'),snow:snow.classList.contains('on'),
   barOn:bar.classList.contains('on')};};
