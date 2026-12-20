@@ -313,4 +313,28 @@ window.__state=function(){
     kind:c.yt?'yt':(c.src?'file':'dead'), paused:v.paused, src:v.getAttribute('src'),
     snow:snow.classList.contains('on'), barOn:bar.classList.contains('on'), yt:yt, t:window.__t};
 };
+
+/* ---------- shared state across the two rooms ---------- */
+(function(){
+  var last='';
+  function post(){
+    try{
+      var st=window.__state();
+      var o={type:'tvroom:state', from:'photo', ch:st.ch, vol:st.vol*10, muted:st.muted};
+      var k=JSON.stringify(o); if(k===last) return; last=k;
+      parent.postMessage(o,'*');
+    }catch(e){}
+  }
+  setInterval(post,400);
+  addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type!=='tvroom:state' || d.from==='photo') return;
+    if(typeof d.ch==='number' && d.ch!==ch && d.ch>=0 && d.ch<CHANNELS.length){ tuneTo(d.ch); }
+    if(typeof d.vol==='number'){
+      var nv=Math.max(0,Math.min(VOLMAX,Math.round(d.vol/10)));
+      if(nv!==vol){ vol=nv; if(!soundOn) setSound(true); applyVol(); paintBar(); }
+    }
+    if(typeof d.muted==='boolean'){ setSound(!d.muted); }
+  });
+})();
 </script></body></html>
