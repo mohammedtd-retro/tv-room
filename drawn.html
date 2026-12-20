@@ -2991,7 +2991,12 @@ function shelfHTML(tv) {
   setInterval(post, 400);
   addEventListener('message', function(e){ var d=e.data||{};
     if(d.type!=='tvroom:visible') return;
-    try{ d.visible ? window.__drawn.resume() : window.__drawn.pause(); }catch(err){}
+    try{
+      if(d.visible){
+        if(window.__drawn.playing()===null){ window.__drawn.tune(window.__drawn.get().ch); }
+        else { window.__drawn.resume(); }
+      } else { window.__drawn.pause(); }
+    }catch(err){}
   });
   addEventListener('message', function(e){
     var d=e.data||{};
