@@ -1564,15 +1564,30 @@ button{font-family:inherit}
 }
 
 /* ============================================================
-   Theater mode — the screen becomes the TV
+   Theater mode (zoom) — the television takes over the display.
+   The cabinet fills the viewport with its own wood/plastic; the
+   glass is the largest box of the picture's shape that fits.
+   No black page, no overflow, no cropping.
    ============================================================ */
 
-body.theater{overflow:hidden;background:#000}
+body.theater{overflow:hidden;background:#050403}
+
 body.theater .masthead,
 body.theater .loader,
 body.theater .shelf,
 body.theater .footer,
-body.theater .dust{display:none}
+body.theater .dust,
+body.theater .plaque,
+body.theater .stage__remote,
+body.theater .brandplate,
+body.theater .legs,
+body.theater .antenna,
+body.theater .wega__top,
+body.theater .wega__foot,
+body.theater .wega__sony,
+body.theater .grille,
+body.theater .panel,
+body.theater .slots{display:none !important}
 
 body.theater .stage{
   position:fixed;
@@ -1582,62 +1597,176 @@ body.theater .stage{
   margin:0;
   padding:0;
   max-width:none;
-  background:#050505;
+  background:#050403;
 }
 
-body.theater .stage__remote{display:none}
+body.theater .stage__tv{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-body.theater .stage__tv{
+body.theater .tv{position:absolute;inset:0;width:100%;height:100%;margin:0}
+
+body.theater .cabinet{
+  position:fixed;
+  inset:0;
   width:100vw;
   height:100vh;
   height:100dvh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-body.theater .tv{width:100%;height:100%;margin:0}
-body.theater .cabinet{
-  width:100%;
-  height:100%;
-  border-radius:0;
-  padding:2.4vmin;
-  display:flex;
-  flex-direction:column;
+  padding:0;
   margin:0;
-}
-body.theater .face{flex:1 1 auto;min-height:0;height:100%}
-body.theater .screen-frame{
-  position:relative;
+  border:0;
+  border-radius:0;
+  box-shadow:inset 0 0 150px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.35);
   display:flex;
   align-items:center;
   justify-content:center;
-  min-height:0;
-  height:100%;
+  overflow:hidden;
 }
-body.theater .screen{
-  position:absolute;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
+body.theater .cabinet::before,
+body.theater .cabinet::after{display:none !important}
+
+body.theater .face{
+  position:relative;
+  inset:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   width:auto;
   height:auto;
+  padding:0;
+  gap:0;
 }
-body.theater .plaque{display:none}
-body.theater .legs{display:none}
-body.theater .antenna{display:none}
-body.theater .brandplate{display:none}
-body.theater .tv--1959 .panel{flex:0 0 10%}
-body.theater .grille--woven{flex:0 0 8%}
-body.theater .tv--1962 .panel{flex:0 0 12%}
-body.theater .tv--1981 .panel{flex:0 0 11%}
-body.theater .tv--1986 .panel{flex:0 0 12%}
-body.theater .tv--1972 .panel{flex:0 0 14%}
-body.theater .tv--1972 .panel,
-body.theater .tv--1989 .panel,
-body.theater .tv--1997 .panel{flex:0 0 auto}
+
+body.theater .tv--1997 .cabinet{
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.045) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg,#eceef0 0%,#d2d6d9 40%,#a9aeb2 100%);
+}
+
+body.theater .screen-frame{
+  position:relative;
+  inset:auto;
+  display:block;
+  flex:0 0 auto;
+  padding:7px;
+  border-radius:12px;
+  box-shadow:0 10px 40px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.7);
+}
+
+body.theater .screen{
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55);
+}
+
+body.theater .player-mount{inset:0}
+body.theater .player-mount iframe,
+body.theater .player-mount video{object-fit:contain;background:#000}
+
+body.theater .osd__box{font-size:clamp(15px,2.2vw,28px);padding:.55em .8em}
 
 body.theater .stage__exit{display:flex}
+
+.zoom-hint{
+  position:fixed;
+  left:50%;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  z-index:80;
+  padding:9px 16px;
+  border-radius:999px;
+  background:rgba(14,9,4,.72);
+  border:1px solid rgba(217,164,65,.32);
+  color:#efdcb2;
+  font-size:12.5px;
+  letter-spacing:.02em;
+  text-align:center;
+  pointer-events:none;
+  backdrop-filter:blur(4px);
+  animation:hintIn .5s ease both;
+}
+@keyframes hintIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ============================================================
+   Channel strip + remote transport
+   ============================================================ */
+
+.chans{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  margin-top:14px;
+}
+.chans__row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.chan{
+  position:relative;
+  min-width:46px;
+  height:42px;
+  padding:0 12px;
+  border:1px solid rgba(217,164,65,.32);
+  border-radius:9px;
+  background:linear-gradient(180deg,rgba(44,30,17,.92),rgba(18,12,7,.92));
+  color:#c9b48f;
+  font-family:var(--font-pixel);
+  font-size:18px;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .08s ease, box-shadow .12s ease;
+}
+.chan:hover{transform:translateY(-1px)}
+.chan.has{color:#f2dcaa;border-color:rgba(217,164,65,.62)}
+.chan.is-on{
+  background:linear-gradient(180deg,#e0ab48,#8a6420);
+  color:#191006;
+  border-color:#f4dfa9;
+  box-shadow:0 0 16px rgba(217,164,65,.35);
+}
+.chan__x{
+  position:absolute;
+  top:-7px;
+  left:-7px;
+  width:19px;
+  height:19px;
+  border-radius:50%;
+  background:#3a2a18;
+  border:1px solid rgba(217,164,65,.55);
+  color:#e8c37a;
+  font-size:12px;
+  line-height:17px;
+  text-align:center;
+  font-family:var(--font-ar);
+}
+.chans__hint{
+  margin:0;
+  max-width:60ch;
+  font-size:12px;
+  line-height:1.8;
+  color:var(--ink-dim);
+  text-align:center;
+}
+.chans__hint b{color:var(--gold-soft)}
+
+.rtrans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.rkey--t{
+  font-size:13px;
+  padding:9px 4px;
+  color:#e8c37a;
+  background:linear-gradient(180deg,#2e2e2e,#151515);
+  box-shadow:0 2px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+.wega__ch{display:flex;align-items:center;gap:4px}
+.wega__ch .pbtn{padding:2px 7px;font-size:12px}
+
+/* physical knobs and dials are controls, not decoration */
+.knob,.dial{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.knob:active,.dial:active{cursor:grabbing}
+.knob.is-turn{transform:scale(1.05)}
+.pushrow b,.keypad b,.sanyo__row b{cursor:pointer}
+.pushrow b:hover,.keypad b:hover,.sanyo__row b:hover{filter:brightness(1.5)}
+button.slide-switch{border:0;padding:0;font:inherit}
 
 /* ============================================================
    Responsive
@@ -1651,9 +1780,39 @@ body.theater .stage__exit{display:flex}
   .plaque{flex-wrap:wrap;justify-content:center;row-gap:2px}
   .plaque__tag{display:none}
   .footer{font-size:11px;gap:10px;text-align:center}
-  body.theater .tv--1959 .panel,
-  body.theater .tv--1962 .panel,
-  body.theater .tv--1981 .panel{display:none}
+}
+
+/* Phones: controls drop under the screen so the picture gets the width */
+@media (max-width:620px){
+  .face{flex-direction:column;gap:8px}
+  .grille--woven{width:100%;height:clamp(12px,3.6vw,18px);flex:0 0 auto}
+  .grille--mesh{width:100%;height:clamp(14px,4.2vw,22px);flex:0 0 auto}
+  .tv--1959 .panel,
+  .tv--1962 .panel,
+  .tv--1972 .panel,
+  .tv--1981 .panel,
+  .tv--1986 .panel{
+    flex:0 0 auto;
+    width:100%;
+    flex-direction:row;
+    justify-content:space-around;
+    align-items:center;
+    gap:10px;
+    padding:6px 8px;
+  }
+  .tv--1972 .panel{flex-direction:column;gap:6px;padding:4px}
+  .tv--1972 .panel__row{width:100%;justify-content:space-around}
+  .panel__stack,.panel__stack--tight{flex-direction:row;gap:16px;align-items:center}
+  .tv--1962 .slots{height:16px}
+  .keypad{width:auto;grid-template-columns:repeat(6,1fr);gap:4px}
+  .keypad b{width:12px;height:12px;aspect-ratio:auto}
+  .knob--md{width:clamp(34px,9vw,44px);height:clamp(34px,9vw,44px)}
+  .knob--sm{width:clamp(26px,7vw,34px);height:clamp(26px,7vw,34px)}
+  .dial{width:clamp(44px,12vw,60px);height:clamp(44px,12vw,60px)}
+  .pushrow b{width:14px;height:18px}
+  .sanyo__row b{width:14px;height:18px}
+  .tv--1986 .sanyo__badge{font-size:10px}
+  .tv--1989 .panel{flex-direction:row;justify-content:center}
 }
 
 @media (max-width:560px){
@@ -1662,6 +1821,7 @@ body.theater .stage__exit{display:flex}
   .loader__go{padding:12px}
   .shelf__item{flex:0 0 128px}
   .shelf__screen{height:92px}
+  .chan{min-width:44px;height:44px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -1695,12 +1855,17 @@ body.theater .stage__exit{display:flex}
       <button class="loader__demo loader__demo--ghost" id="pause-btn" type="button" hidden>وقّف</button>
       <span class="loader__msg" id="loader-msg" role="status"></span>
     </div>
+    <div class="chans">
+      <div class="chans__row" id="chan-row" aria-label="القنوات"></div>
+      <p class="chans__hint">ستة قنوات. كل رابط كتشغّلو كيتسجّل فالقناة اللي واقف عليها، والدّيال اللي على التلفاز كيدور بيناتهم. <b>×</b> كتخوّي القناة.</p>
+    </div>
   </section>
 
   <main class="stage" id="stage">
     <div class="stage__tv" id="tv-slot"></div>
     <aside class="stage__remote" id="remote-slot" aria-label="الريموت"></aside>
     <button class="stage__exit" id="exit-theater" type="button" hidden>رجّع الغرفة ✕</button>
+    <div class="zoom-hint" id="zoom-hint" hidden>دوّر التيليفون باش تشوف الصورة كاملة</div>
   </main>
 
   <section class="shelf" aria-label="اختار التلفاز">
@@ -1710,7 +1875,7 @@ body.theater .stage__exit{display:flex}
 
   <footer class="footer">
     <span>ذاكرة · خشب · ضوّ · غبار</span>
-    <span class="footer__hint">↑↓ الصوت · ←→ اللون · F تكبير · 1–7 التلفزات</span>
+    <span class="footer__hint">↑↓ الصوت · ←→ اللون · F تكبير · 1–7 التلفزات · الدّيال للقنوات</span>
   </footer>
 </div>
 
@@ -1740,11 +1905,11 @@ const TVS = [
     left: `<div class="grille grille--woven" aria-hidden="true"></div>`,
     frameExtra: '',
     panel: `
-      <div class="dial" data-knob="fine" aria-hidden="true"><span class="dial__face"><b>2</b><b>4</b><b>7</b><b>9</b><b>12</b></span><i class="dial__needle"></i></div>
+      <div class="dial" data-knob="ch" role="button" tabindex="0" aria-label="دّيال القنوات"><span class="dial__face"><b>2</b><b>4</b><b>7</b><b>9</b><b>12</b></span><i class="dial__needle"></i></div>
       <div class="knobplate">
         <div class="knob knob--md" data-knob="vol" title="الصوت"><span></span></div>
         <div class="knob knob--md" data-knob="colour" title="اللون"><span></span></div>
-        <div class="knob knob--sm" data-knob="fine" title="الضبط"><span></span></div>
+        <div class="knob knob--sm" data-knob="ch" title="القنوات"><span></span></div>
       </div>`,
     remote: `
       <div class="remote remote--raygun">
@@ -1784,7 +1949,7 @@ const TVS = [
       <div class="panel__stack panel__stack--tight">
         <div class="knob knob--md" data-knob="vol" title="الصوت"><span></span></div>
         <div class="knob knob--md" data-knob="colour" title="اللون"><span></span></div>
-        <div class="slide-switch" aria-hidden="true"><i></i></div>
+        <button class="slide-switch" data-act="power" type="button" title="الطاقة" aria-label="الطاقة"><i></i></button>
       </div>
       <div class="slots" aria-hidden="true"></div>`,
     remote: `
@@ -1823,7 +1988,7 @@ const TVS = [
       </div>
       <div class="panel__row">
         <div class="knob knob--md" data-knob="vol" title="الصوت"><span></span></div>
-        <div class="pushrow" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+        <div class="pushrow" role="group" aria-label="القنوات"><b data-ch="1" title="القناة 1"></b><b data-ch="2" title="القناة 2"></b><b data-ch="3" title="القناة 3"></b><b data-ch="4" title="القناة 4"></b></div>
         <div class="knob knob--md" data-knob="colour" title="اللون"><span></span></div>
       </div>`,
     remote: `
@@ -1861,7 +2026,7 @@ const TVS = [
     panel: `
       <div class="panel__stack panel__stack--tight">
         <div class="led led--green" aria-hidden="true"></div>
-        <div class="keypad" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="keypad" role="group" aria-label="القنوات"><b data-ch="1" title="القناة 1"></b><b data-ch="2" title="القناة 2"></b><b data-ch="3" title="القناة 3"></b><b data-ch="4" title="القناة 4"></b><b data-ch="5" title="القناة 5"></b><b data-ch="6" title="القناة 6"></b></div>
         <div class="knob knob--md" data-knob="vol" title="الصوت"><span></span></div>
         <div class="knob knob--md" data-knob="colour" title="اللون"><span></span></div>
       </div>`,
@@ -1907,7 +2072,7 @@ const TVS = [
         <div class="knob knob--md" data-knob="vol" title="الصوت"><span></span></div>
         <div class="knob knob--md" data-knob="colour" title="اللون"><span></span></div>
       </div>
-      <div class="sanyo__row" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+      <div class="sanyo__row" role="group" aria-label="القنوات"><b data-ch="1" title="القناة 1"></b><b data-ch="2" title="القناة 2"></b><b data-ch="3" title="القناة 3"></b><b data-ch="4" title="القناة 4"></b></div>
       <div class="led led--red" aria-hidden="true"></div>`,
     remote: `
       <div class="remote remote--sanyo">
@@ -1946,6 +2111,8 @@ const TVS = [
         <b class="pbtn" data-act="volup">VOL+</b>
         <b class="pbtn" data-act="coldn">COL−</b>
         <b class="pbtn" data-act="colup">COL+</b>
+        <b class="pbtn" data-act="chdn">CH−</b>
+        <b class="pbtn" data-act="chup">CH+</b>
         <b class="pbtn" data-act="zoom">ZOOM</b>
       </div>
       <div class="led led--red" aria-hidden="true"></div>`,
@@ -1988,6 +2155,10 @@ const TVS = [
         <div class="wega__speaker" aria-hidden="true"></div>
         <div class="wega__front">
           <div class="wega__av" aria-hidden="true"><i></i><i></i><i></i><b>VIDEO&nbsp;2&nbsp;IN</b></div>
+          <div class="wega__ch">
+            <b class="pbtn" data-act="chdn" title="القناة السابقة">−</b>
+            <b class="pbtn" data-act="chup" title="القناة التالية">+</b>
+          </div>
           <div class="wega__power">
             <b class="pbtn" data-act="power">⏻</b>
             <div class="led led--red" aria-hidden="true"></div>
@@ -2107,6 +2278,60 @@ function shelfHTML(tv) {
   var gen = 0;
   var osdTimer = null;
   var lastVol = 60;
+  var seekSign = 1;
+
+  /* ---------------- channels ----------------
+     Six slots. Whatever link he plays is saved into the slot he is
+     tuned to, so the dial always has something to come back to. */
+
+  var CH_KEY = 'tvroom.channels.v1';
+  var CH_N = 6;
+  var channels = readChannels();
+  var chIdx = 0;
+
+  function readChannels() {
+    var a = null;
+    try { a = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); } catch (e) {}
+    if (!Array.isArray(a)) a = [];
+    a = a.slice(0, CH_N);
+    while (a.length < CH_N) a.push(null);
+    return a;
+  }
+  function writeChannels() {
+    try { localStorage.setItem(CH_KEY, JSON.stringify(channels)); } catch (e) {}
+  }
+  function renderChannels() {
+    var row = document.getElementById('chan-row');
+    if (!row) return;
+    var html = '';
+    for (var i = 0; i < CH_N; i++) {
+      var c = channels[i];
+      html += '<button class="chan' + (i === chIdx ? ' is-on' : '') + (c && c.id ? ' has' : '') +
+        '" type="button" data-ch="' + (i + 1) + '" aria-label="القناة ' + (i + 1) + '">' +
+        '<b>' + (i + 1) + '</b>' +
+        (c && c.id ? '<span class="chan__x" data-clear="' + (i + 1) + '" title="خوّي القناة">×</span>' : '') +
+        '</button>';
+    }
+    row.innerHTML = html;
+  }
+  function tuneTo(i) {
+    chIdx = ((i % CH_N) + CH_N) % CH_N;
+    renderChannels();
+    var c = channels[chIdx];
+    if (c && c.id) {
+      startYouTube(c.id, true);
+    } else {
+      clearMedia();
+      state.mode = null;
+      state.videoId = null;
+      var scr = screenEl();
+      if (scr) scr.classList.remove('has-media');
+      el.pauseBtn.hidden = true;
+      updatePauseBtn();
+    }
+    showOSD('ch');
+  }
+  function stepChannel(d) { tuneTo(chIdx + d); }
 
   var el = {
     stage: document.getElementById('stage'),
@@ -2154,6 +2379,11 @@ function shelfHTML(tv) {
     var tv = currentTV();
     el.tvSlot.innerHTML = tvHTML(tv, {});
     el.remoteSlot.innerHTML = tv.remote + '<div class="remote__cap">ريموت ' + tv.eraAr + '</div>';
+    var rem = el.remoteSlot.querySelector('.remote');
+    if (rem) {
+      var host = rem.querySelector('.rg__body') || rem;
+      host.insertAdjacentHTML('beforeend', transportHTML());
+    }
     var scr = screenEl();
     if (state.mode) scr.classList.add('has-media');
     if (!state.powered) scr.classList.add('is-off');
@@ -2162,6 +2392,14 @@ function shelfHTML(tv) {
     attachMedia();
     el.pauseBtn.hidden = !state.mode;
     requestAnimationFrame(fitScreen);
+  }
+
+  function transportHTML() {
+    return '<div class="rtrans">' +
+      '<button class="rkey rkey--t" type="button" data-act="back" title="رجّع ١٠ ثواني">&#9668;&#9668;</button>' +
+      '<button class="rkey rkey--t" type="button" data-act="play" title="شغّل / وقّف">&#9654;&#10073;&#10073;</button>' +
+      '<button class="rkey rkey--t" type="button" data-act="fwd" title="قدّم ١٠ ثواني">&#9658;&#9658;</button>' +
+      '</div>';
   }
 
   /* ---------------- media ---------------- */
@@ -2207,6 +2445,7 @@ function shelfHTML(tv) {
       demo.volume = state.muted ? 0 : state.volume / 100;
       mount.appendChild(demo);
       try { demo.currentTime = pendingSeek || 0; } catch (e) {}
+      demo.addEventListener('loadedmetadata', fitScreen);
       demo.play().catch(function () {});
       screenEl().classList.add('has-media');
       return;
@@ -2222,13 +2461,13 @@ function shelfHTML(tv) {
           videoId: state.videoId,
           playerVars: {
             autoplay: 1,
-            controls: 1,
-            disablekb: 0,
+            controls: 0,
+            disablekb: 1,
             modestbranding: 1,
             rel: 0,
             playsinline: 1,
             iv_load_policy: 3,
-            fs: 1
+            fs: 0
           },
           events: {
             onReady: function (e) {
@@ -2254,7 +2493,12 @@ function shelfHTML(tv) {
     }
   }
 
-  function startYouTube(id) {
+  function startYouTube(id, keepSlot) {
+    if (!keepSlot) {
+      channels[chIdx] = { id: id };
+      writeChannels();
+      renderChannels();
+    }
     clearMedia();
     state.mode = 'yt';
     state.videoId = id;
@@ -2300,6 +2544,21 @@ function shelfHTML(tv) {
     if (state.mode === 'yt' && yt && yt.getCurrentTime) { try { return yt.getCurrentTime(); } catch (e) {} }
     if (state.mode === 'demo' && demo) return demo.currentTime;
     return 0;
+  }
+
+  function duration() {
+    if (state.mode === 'yt' && yt && yt.getDuration) { try { return yt.getDuration(); } catch (e) {} }
+    if (state.mode === 'demo' && demo) return demo.duration || 0;
+    return 0;
+  }
+
+  function seekBy(sec) {
+    if (!state.mode) return;
+    seekSign = sec;
+    var t = clamp(currentTime() + sec, 0, duration() || (currentTime() + sec));
+    if (state.mode === 'yt' && yt && yt.seekTo) { try { yt.seekTo(t, true); } catch (e) {} }
+    else if (state.mode === 'demo' && demo) { try { demo.currentTime = t; } catch (e) {} }
+    showOSD('seek');
   }
 
   /* ---------------- sound + colour ---------------- */
@@ -2365,36 +2624,39 @@ function shelfHTML(tv) {
 
   /* ---------------- OSD ---------------- */
 
+  function timeLabel(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    var m = Math.floor(t / 60), sec = t % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
   function showOSD(kind) {
     var host = el.tvSlot.querySelector('[data-osd]');
     if (!host) return;
     var tv = currentTV();
-    var label, value, max, filled, num;
+    var label, num = '', segs = 10, filled = 0, bar = true;
 
     if (kind === 'mute') {
-      label = 'MUTE';
-      value = 0; max = 100;
+      label = 'MUTE'; filled = 0;
     } else if (kind === 'vol') {
-      label = tv.osdLabel.vol;
-      value = state.muted ? 0 : state.volume;
-      max = 100;
+      var v = state.muted ? 0 : state.volume;
+      label = tv.osdLabel.vol; num = String(v); filled = Math.round(v / 100 * segs);
+    } else if (kind === 'colour') {
+      label = tv.osdLabel.colour; num = String(state.colour); filled = Math.round(state.colour / 200 * segs);
+    } else if (kind === 'ch') {
+      label = 'CH'; segs = CH_N; filled = chIdx + 1; num = String(chIdx + 1);
     } else {
-      label = tv.osdLabel.colour;
-      value = state.colour;
-      max = 200;
+      label = seekSign > 0 ? '&#9658;&#9658;' : '&#9668;&#9668;';
+      bar = false; num = timeLabel(currentTime());
     }
-
-    var segs = 10;
-    filled = Math.round((value / max) * segs);
-    num = Math.round(value);
 
     var bars = '';
     for (var i = 0; i < segs; i++) bars += '<i class="' + (i < filled ? 'on' : '') + '"></i>';
 
-    host.innerHTML = '<div class="osd__box">' +
+    host.innerHTML = '<div class="osd__box' + (bar ? '' : ' osd__box--seek') + '">' +
       '<span class="osd__label">' + label + '</span>' +
-      '<span class="osd__segs">' + bars + '</span>' +
-      '<span class="osd__num">' + (kind === 'mute' ? '' : num) + '</span>' +
+      (bar ? '<span class="osd__segs">' + bars + '</span>' : '') +
+      '<span class="osd__num">' + num + '</span>' +
       '</div>';
     host.classList.add('is-on');
 
@@ -2428,23 +2690,47 @@ function shelfHTML(tv) {
     var t = tvEl();
     if (!t) return;
     var scr = t.querySelector('.screen');
+    var frame = t.querySelector('.screen-frame');
     if (!scr) return;
+
     if (!document.body.classList.contains('theater')) {
-      scr.style.width = '';
-      scr.style.height = '';
+      scr.style.width = ''; scr.style.height = '';
+      if (frame) frame.style.padding = '';
       return;
     }
-    var frame = t.querySelector('.screen-frame');
-    if (!frame) return;
-    var cs = getComputedStyle(frame);
-    var w = frame.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var h = frame.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    var ratio = parseFloat(t.getAttribute('data-ratio')) || (4 / 3);
-    if (w <= 0 || h <= 0) return;
-    var sw = w, sh = sw / ratio;
-    if (sh > h) { sh = h; sw = sh * ratio; }
-    scr.style.width = Math.floor(sw) + 'px';
-    scr.style.height = Math.floor(sh) + 'px';
+
+    /* Zoom: the cabinet takes the whole display and the glass is the
+       largest box of the picture's own shape that fits inside it. The
+       leftover screen is cabinet, never page background. */
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var pad = Math.round(Math.min(14, Math.max(6, Math.min(vw, vh) * 0.012)));
+    if (frame) frame.style.padding = pad + 'px';
+
+    var ratio = 16 / 9;
+    if (state.mode === 'demo' && demo && demo.videoWidth) ratio = demo.videoWidth / demo.videoHeight;
+    else if (state.mode !== 'yt') {
+      var r = parseFloat(t.getAttribute('data-ratio'));
+      if (r) ratio = r;
+    }
+
+    var maxW = Math.max(80, vw - pad * 2 - 6);
+    var maxH = Math.max(60, vh - pad * 2 - 6);
+    var w = maxW, h = w / ratio;
+    if (h > maxH) { h = maxH; w = h * ratio; }
+    scr.style.width = Math.floor(w) + 'px';
+    scr.style.height = Math.floor(h) + 'px';
+  }
+
+  var hintTimer = null;
+  function updateZoomHint() {
+    var hint = document.getElementById('zoom-hint');
+    if (!hint) return;
+    var portrait = window.innerHeight > window.innerWidth * 1.02;
+    var show = state.theater && portrait;
+    hint.hidden = !show;
+    clearTimeout(hintTimer);
+    if (show) hintTimer = setTimeout(function () { hint.hidden = true; }, 7000);
   }
 
   function setTheater(on) {
@@ -2461,7 +2747,8 @@ function shelfHTML(tv) {
     }
     requestAnimationFrame(function () {
       fitScreen();
-      setTimeout(fitScreen, 120);
+      updateZoomHint();
+      setTimeout(function () { fitScreen(); updateZoomHint(); }, 160);
     });
   }
 
@@ -2477,10 +2764,25 @@ function shelfHTML(tv) {
       case 'mute': toggleMute(); break;
       case 'zoom': setTheater(!state.theater); break;
       case 'play': togglePlay(); break;
+      case 'back': seekBy(-10); break;
+      case 'fwd': seekBy(10); break;
+      case 'chup': stepChannel(1); break;
+      case 'chdn': stepChannel(-1); break;
     }
   }
 
   document.addEventListener('click', function (e) {
+    var clr = e.target.closest ? e.target.closest('[data-clear]') : null;
+    if (clr) {
+      e.preventDefault();
+      var ci = parseInt(clr.getAttribute('data-clear'), 10) - 1;
+      channels[ci] = null;
+      writeChannels();
+      if (ci === chIdx) tuneTo(ci); else renderChannels();
+      return;
+    }
+    var ch = e.target.closest ? e.target.closest('[data-ch]') : null;
+    if (ch) { e.preventDefault(); tuneTo(parseInt(ch.getAttribute('data-ch'), 10) - 1); return; }
     var b = e.target.closest ? e.target.closest('[data-act]') : null;
     if (b) { e.preventDefault(); act(b.getAttribute('data-act')); return; }
     var pick = e.target.closest ? e.target.closest('[data-pick]') : null;
@@ -2498,6 +2800,73 @@ function shelfHTML(tv) {
     updateShelfActive();
     requestAnimationFrame(fitScreen);
   }
+
+  /* ---------------- physical knobs ---------------- */
+
+  var drag = null;
+
+  document.addEventListener('pointerdown', function (e) {
+    var k = e.target.closest ? e.target.closest('[data-knob]') : null;
+    if (!k) return;
+    e.preventDefault();
+    drag = {
+      el: k,
+      kind: k.getAttribute('data-knob'),
+      y: e.clientY,
+      x: e.clientX,
+      vol: state.volume,
+      col: state.colour,
+      steps: 0,
+      moved: false
+    };
+    k.classList.add('is-turn');
+    try { k.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dy = drag.y - e.clientY;
+    if (Math.abs(dy) > 4 || Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
+    if (!drag.moved) return;
+
+    if (drag.kind === 'vol') {
+      var v = clamp(Math.round(drag.vol + dy * 0.7), 0, 100);
+      if (v !== state.volume) {
+        state.volume = v;
+        state.muted = v === 0;
+        if (v > 0) state.lastVolume = v;
+        applyVolume(); applyKnobs(); showOSD('vol');
+      }
+    } else if (drag.kind === 'colour') {
+      var c = clamp(Math.round(drag.col + dy * 1.4), 0, 200);
+      if (c !== state.colour) {
+        state.colour = c;
+        applyColour(); applyKnobs(); showOSD('colour');
+      }
+    } else if (drag.kind === 'ch') {
+      var steps = Math.trunc(dy / 34);
+      if (steps !== drag.steps) {
+        var d = steps - drag.steps;
+        drag.steps = steps;
+        stepChannel(d > 0 ? 1 : -1);
+      }
+    }
+  });
+
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    d.el.classList.remove('is-turn');
+    if (d.moved) return;
+    if (d.kind === 'ch') { stepChannel(1); return; }
+    var r = d.el.getBoundingClientRect();
+    var up = e.clientX >= r.left + r.width / 2;
+    if (d.kind === 'vol') changeVolume(up ? 5 : -5);
+    else changeColour(up ? 10 : -10);
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', function () { if (drag) { drag.el.classList.remove('is-turn'); drag = null; } });
 
   /* ---------------- input ---------------- */
 
@@ -2543,7 +2912,10 @@ function shelfHTML(tv) {
     }
   });
 
-  window.addEventListener('resize', fitScreen);
+  window.addEventListener('resize', function () { fitScreen(); updateZoomHint(); });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { fitScreen(); updateZoomHint(); }, 250);
+  });
   document.addEventListener('fullscreenchange', function () {
     setTimeout(fitScreen, 80);
   });
@@ -2568,6 +2940,7 @@ function shelfHTML(tv) {
 
   renderShelf();
   renderStage();
+  renderChannels();
   makeDust();
   updatePauseBtn();
 })();
