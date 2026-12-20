@@ -355,6 +355,7 @@ applyVol(); applyColour(); paintBar();
 /* first look: show what the set has and that the two knobs are live */
 function introduce(){
   showBar();
+  clearTimeout(barTimer); barTimer=setTimeout(function(){bar.classList.remove('on');},6500);
   var ch=document.getElementById('hintCh'), vo=document.getElementById('hintVol');
   var rc=document.getElementById('ringCh'), rv=document.getElementById('ringVol');
   [ch,vo,rc,rv].forEach(function(e){ if(e) e.classList.add('on'); });
