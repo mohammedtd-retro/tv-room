@@ -13,7 +13,7 @@
 
   /* the tube: masked to the photograph's own glass outline */
   #glass{position:absolute;transform-origin:0 0;background:#000;overflow:hidden;cursor:pointer;
-     -webkit-mask-image:url(tube-mask.png);mask-image:url(tube-mask.png);
+     -webkit-mask-image:url(tube-mask-square.png);mask-image:url(tube-mask-square.png);
      -webkit-mask-size:100% 100%;mask-size:100% 100%;
      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
   #glass video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
@@ -34,7 +34,7 @@
   #glass .vig{position:absolute;inset:0;pointer-events:none;
      background:radial-gradient(115% 105% at 50% 44%, rgba(0,0,0,0) 42%, rgba(0,0,0,.22) 74%, rgba(0,0,0,.55) 100%)}
   #glass .gloss{position:absolute;inset:0;pointer-events:none;
-     background:url(tube-gloss.png) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.62}
+     background:url(tube-gloss-square.png) center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.62}
   /* dead channel: snow */
   #glass .snow{position:absolute;inset:-10%;pointer-events:none;opacity:0;transition:opacity .12s;
      background:url(noise.png) repeat;background-size:34% 34%;animation:snowjit .18s steps(3) infinite}
@@ -81,7 +81,7 @@
   #mast small{display:block;font-size:.52em;opacity:.72;letter-spacing:.3em;direction:ltr;unicode-bidi:isolate}
 </style></head><body>
 <div id="stage">
-  <img id="room" src="room-herscheid.jpg" alt="">
+  <img id="room" src="room-square.jpg" alt="">
   <div class="grade"></div>
   <div id="glass" tabindex="0" role="button" aria-label="تشغيل أو إيقاف الصورة">
     <div id="pic">
@@ -105,8 +105,8 @@
 </div>
 <script>
 var NAT={w:2400,h:1600};
-var QUAD=[[1570,870],[2372,870],[2372,1470],[1570,1470]];
-var KNOB={ch:[1628,1712,86], vol:[2345,1712,80]};   // x,y,radius in the 3733x2489 original
+var QUAD=[[1548,847],[2393,847],[2393,1487],[1548,1487]];
+var KNOB={ch:[1622,1740,62], vol:[2416,1724,62]};   // x,y,radius in the 3733x2489 original
 function adj(m){var a=m[0],b=m[1],c=m[2],d=m[3],e=m[4],f=m[5],g=m[6],h=m[7],i=m[8];
   return [e*i-f*h, c*h-b*i, b*f-c*e, f*g-d*i, a*i-c*g, c*d-a*f, d*h-e*g, b*g-a*h, a*e-b*d];}
 function mul(p,m){var r=new Array(9);
