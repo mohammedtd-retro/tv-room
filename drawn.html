@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>غرفة التلفاز القديم · ١٩٥٣–١٩٩٩</title>
+<meta name="description" content="غرفة فيها تلفزات قديمة من الخمسينات حتى التسعينات. حط رابط يوتيوب وشوفو كيشتغل فالتلفاز بستايل VHS ديال زمانو.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=VT323&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='10' width='56' height='40' rx='6' fill='%233b2412'/%3E%3Crect x='10' y='16' width='36' height='28' rx='3' fill='%23c9d3c4'/%3E%3Ccircle cx='53' cy='24' r='3' fill='%23d9a441'/%3E%3Ccircle cx='53' cy='34' r='3' fill='%23d9a441'/%3E%3Cpath d='M18 10 L26 2 M46 10 L38 2' stroke='%23b9a888' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="room" id="room">
+  <div class="wall" aria-hidden="true"></div>
+  <div class="wall__skirt" aria-hidden="true"></div>
+  <div class="lamp" aria-hidden="true"></div>
+  <div class="dust" id="dust" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="masthead__years">١٩٥٣ — ١٩٩٩</div>
+    <h1 class="masthead__title">غرفة التلفاز القديم</h1>
+    <p class="masthead__sub">حط رابط يوتيوب، اختار التلفاز، ورجّع الصورة كيما كانت. كل تلفاز عندو الستايل ديالو، الريموت ديالو، والشريط ديالو.</p>
+  </header>
+
+  <section class="loader" aria-label="تحميل فيديو">
+    <form class="loader__form" id="yt-form" autocomplete="off">
+      <input class="loader__input" id="yt-url" type="text" inputmode="url" dir="ltr"
+             placeholder="https://www.youtube.com/watch?v=..." aria-label="رابط يوتيوب">
+      <button class="loader__go" type="submit">شغّل</button>
+    </form>
+    <div class="loader__row">
+      <button class="loader__demo" id="demo-btn" type="button">عرض تجريبي</button>
+      <button class="loader__demo loader__demo--ghost" id="pause-btn" type="button" hidden>وقّف</button>
+      <span class="loader__msg" id="loader-msg" role="status"></span>
+    </div>
+    <div class="chans">
+      <div class="chans__row" id="chan-row" aria-label="القنوات"></div>
+      <p class="chans__hint">ستة قنوات. كل رابط كتشغّلو كيتسجّل فالقناة اللي واقف عليها، والدّيال اللي على التلفاز كيدور بيناتهم. <b>×</b> كتخوّي القناة.</p>
+    </div>
+  </section>
+
+  <main class="stage" id="stage">
+    <div class="stage__tv" id="tv-slot"></div>
+    <aside class="stage__remote" id="remote-slot" aria-label="الريموت"></aside>
+    <button class="stage__exit" id="exit-theater" type="button" hidden>رجّع الغرفة ✕</button>
+    <div class="zoom-hint" id="zoom-hint" hidden>دوّر التيليفون باش تشوف الصورة كاملة</div>
+  </main>
+
+  <section class="shelf" aria-label="اختار التلفاز">
+    <h2 class="shelf__title">اختار التلفاز</h2>
+    <div class="shelf__row" id="shelf"></div>
+  </section>
+
+  <footer class="footer">
+    <span>ذاكرة · خشب · ضوّ · غبار</span>
+    <span class="footer__hint">↑↓ الصوت · ←→ اللون · F تكبير · 1–7 التلفزات · الدّيال للقنوات</span>
+  </footer>
+</div>
+
+<script src="js/tvs.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
