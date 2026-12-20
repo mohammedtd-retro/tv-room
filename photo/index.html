@@ -1,6 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>غرفة التلفاز القديم</title>
+<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com"><link rel="dns-prefetch" href="https://www.youtube.com">
 <style>
   html,body{margin:0;height:100%;background:#0b0806;overflow:hidden;
     -webkit-tap-highlight-color:transparent;user-select:none}
@@ -17,6 +18,7 @@
      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
   #glass video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
      transform:scale(1.02);pointer-events:none}
+  #yt{position:absolute;inset:0;pointer-events:none}
   video::-webkit-media-controls,video::-webkit-media-controls-overlay-cast-button,
   video::-internal-media-controls-overlay-cast-button,video::-webkit-media-controls-start-playback-button,
   video::-webkit-media-controls-panel{display:none!important;opacity:0!important}
@@ -70,8 +72,9 @@
   <img id="room" src="room-herscheid.jpg" alt="">
   <div class="grade"></div>
   <div id="glass" tabindex="0" role="button" aria-label="تشغيل أو إيقاف الصورة">
-    <video id="v" src="clip.mp4" muted loop playsinline autoplay disablepictureinpicture
+    <video id="v" src="clip.mp4" muted loop playsinline disablepictureinpicture
       controlslist="nodownload noplaybackrate noremoteplayback"></video>
+    <div id="yt"></div>
     <div class="snow" id="snow"></div>
     <div class="scan"></div><div class="vig"></div><div class="gloss"></div>
     <div class="roll" id="roll"></div>
@@ -137,7 +140,16 @@ place(); addEventListener('resize',place);
 var v=document.getElementById('v'), glass=document.getElementById('glass');
 var snow=document.getElementById('snow'), rollEl=document.getElementById('roll');
 var bar=document.getElementById('bar'), segsCh=document.getElementById('segsCh'), segsVol=document.getElementById('segsVol');
-var CHANNELS=[{name:'١',src:'clip.mp4'},{name:'٢',dead:true},{name:'٣',dead:true}];
+var CHANNELS=[
+  {name:'١', yt:'63qUGplNn2E'},   // إشهارات مصرية قديمة
+  {name:'٢', yt:'lYxUFCBlkGg'},   // إشهار مغربي - زيت عافية
+  {name:'٣', yt:'-zIagnza4DA'},   // ان فوكس - القناة الثانية 1990
+  {name:'٤', yt:'rdWSDCzCvyw'},   // أول بث للتلفزة التونسية 1966
+  {name:'٥', yt:'rlx6YcYVsC0'},   // ثمن الخوف - الحلقة الأولى
+  {name:'٦', yt:'NHe734yjHRM'},   // كليلة ودمنة مدبلج
+  {name:'٧', yt:'RrBor_BkQAk'},   // الحرم 1965
+  {name:'٨', src:'clip.mp4'}      // Duck and Cover 1951 - محلي
+];
 var ch=0, vol=6, VOLMAX=10, barTimer=null, turning=false;
 
 function drawSegs(box,n,lit){var h='';for(var i=0;i<n;i++)h+='<span class="seg'+(i<lit?' lit':'')+'"></span>';box.innerHTML=h;}
@@ -149,7 +161,71 @@ function showBar(){
   paintBar(); bar.classList.add('on');
   clearTimeout(barTimer); barTimer=setTimeout(function(){bar.classList.remove('on');},1600);
 }
-function applyVol(){ v.volume=Math.max(0,Math.min(1,vol/VOLMAX)); }
+
+/* ---------- youtube, lazily ---------- */
+var ytPlayer=null, ytLoading=false, ytQueue=[], snowTimer=null, soundOn=false;
+window.__t={};
+function ytReady(){ return !!(ytPlayer&&ytPlayer.loadVideoById); }
+function sizeYT(){
+  var f=document.getElementById('ytframe'); if(!f) return;
+  var gr=document.getElementById('glass').getBoundingClientRect();
+  var w=Math.round(gr.width), h=Math.round(gr.height);
+  var M=1.18, vh=Math.max(h*M, w*M*9/16), vw=vh*16/9;
+  f.style.position='absolute'; f.style.width=vw+'px'; f.style.height=vh+'px';
+  f.style.left=((w-vw)/2)+'px'; f.style.top=((h-vh)/2)+'px';
+  var ifr=f.querySelector('iframe');
+  if(ifr){ ifr.style.width=vw+'px'; ifr.style.height=vh+'px';
+    ifr.setAttribute('width',Math.round(vw)); ifr.setAttribute('height',Math.round(vh)); }
+}
+function hideSnow(){ clearTimeout(snowTimer); snow.classList.remove('on'); }
+function ensureYT(cb){
+  ytQueue.push(cb);
+  if(ytReady()){ var q=ytQueue; ytQueue=[]; for(var i=0;i<q.length;i++) q[i](); return; }
+  if(ytLoading) return;
+  ytLoading=true;
+  function create(){
+    var host=document.getElementById('yt');
+    var f=document.getElementById('ytframe');
+    if(!f){ f=document.createElement('div'); f.id='ytframe'; host.appendChild(f); }
+    sizeYT();
+    ytPlayer=new YT.Player('ytframe',{width:'100%',height:'100%',videoId:'',
+      playerVars:{controls:0,rel:0,playsinline:1,disablekb:1,iv_load_policy:3,fs:0,
+                  modestbranding:1,cc_load_policy:0,origin:location.origin},
+      events:{
+        onReady:function(){ __t.ready=Math.round(performance.now()); sizeYT();
+          var q=ytQueue; ytQueue=[]; for(var i=0;i<q.length;i++){ try{q[i]()}catch(e){} } },
+        onError:function(e){ __t.error=e.data; hideSnow(); },
+        onStateChange:function(e){
+          if(e.data===1){ __t.playing=Math.round(performance.now()); hideSnow(); }
+        }
+      }});
+  }
+  if(window.YT&&YT.Player){ create(); return; }
+  var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api';
+  s.onload=function(){ var t=setInterval(function(){ if(window.YT&&YT.Player){ clearInterval(t); create(); } },100); };
+  document.head.appendChild(s);
+}
+function applyVol(){
+  var lvl=Math.max(0,Math.min(1,vol/VOLMAX));
+  v.volume=lvl;
+  if(ytReady()){ try{ ytPlayer.setVolume(Math.round(lvl*100)); }catch(e){} }
+}
+function setSound(on){
+  soundOn=on; v.muted=!on;
+  if(ytReady()){ try{ on?ytPlayer.unMute():ytPlayer.mute(); }catch(e){} }
+}
+function loadYT(c){
+  v.pause(); v.style.display='none';
+  snow.classList.add('on'); clearTimeout(snowTimer); snowTimer=setTimeout(hideSnow,8000);
+  __t.tune=Math.round(performance.now());
+  ensureYT(function(){
+    sizeYT();
+    ytPlayer.loadVideoById(c.yt);
+    try{ ytPlayer.setVolume(Math.round(vol/VOLMAX*100)); }catch(e){}
+    if(soundOn){ try{ ytPlayer.unMute(); }catch(e){} } else { try{ ytPlayer.mute(); }catch(e){} }
+    ytPlayer.playVideo();
+  });
+}
 function tuneTo(next){
   if(turning) return; turning=true;
   var c=CHANNELS[next];
@@ -157,23 +233,33 @@ function tuneTo(next){
   v.classList.remove('turning'); void v.offsetWidth; v.classList.add('turning');
   setTimeout(function(){
     ch=next;
-    if(c.dead){ snow.classList.add('on'); v.pause(); }
+    if(c.dead){ snow.classList.add('on'); v.pause(); if(ytReady()){try{ytPlayer.pauseVideo()}catch(e){}} }
+    else if(c.yt){ loadYT(c); }
     else{
+      if(ytReady()){ try{ ytPlayer.pauseVideo(); }catch(e){} }
       snow.classList.remove('on');
+      v.style.display='';
       if(v.getAttribute('src')!==c.src){ v.setAttribute('src',c.src); }
-      v.currentTime=0; v.play().catch(function(){});
+      v.currentTime=0; v.muted=!soundOn; v.play().catch(function(){});
     }
     showBar();
   },200);
   setTimeout(function(){ turning=false; },460);
 }
 function stepCh(dir){ tuneTo((ch+dir+CHANNELS.length)%CHANNELS.length); }
-function stepVol(dir){ vol=Math.max(0,Math.min(VOLMAX,vol+dir)); applyVol(); showBar(); }
+function stepVol(dir){ vol=Math.max(0,Math.min(VOLMAX,vol+dir)); if(!soundOn) setSound(true); applyVol(); showBar(); }
 
 /* glass = play / pause, nothing drawn over it */
 glass.addEventListener('click',function(){
-  if(CHANNELS[ch].dead) return;
-  if(v.paused){ v.play().catch(function(){}); } else { v.pause(); }
+  var c=CHANNELS[ch];
+  if(c.dead) return;
+  if(c.yt){
+    if(!ytReady()) return;
+    var st=ytPlayer.getPlayerState();
+    if(st===1){ ytPlayer.pauseVideo(); } else { ytPlayer.playVideo(); }
+  } else {
+    if(v.paused){ v.play().catch(function(){}); } else { v.pause(); }
+  }
 });
 
 /* knob behaviour: click steps, drag turns */
@@ -193,10 +279,7 @@ function wireKnob(id,ringId,onStep,onDrag){
     var steps=Math.trunc(acc/26);
     if(steps){ acc-=steps*26; onDrag(steps); }
   });
-  function up(e){
-    if(!down) return; down=false; lit(false);
-    if(moved<8) onStep(1);
-  }
+  function up(e){ if(!down) return; down=false; lit(false); if(moved<8) onStep(1); }
   el.addEventListener('pointerup',up);
   el.addEventListener('pointercancel',function(){down=false;lit(false);});
   el.addEventListener('keydown',function(e){
@@ -205,11 +288,22 @@ function wireKnob(id,ringId,onStep,onDrag){
   });
 }
 wireKnob('hotCh','ringCh',function(d){stepCh(d);},function(s){stepCh(s>0?-1:1);});
-function volStep(d){ if(v.muted){ v.muted=false; } stepVol(d); }
-wireKnob('hotVol','ringVol',volStep,function(s){volStep(s>0?-1:1);});
+wireKnob('hotVol','ringVol',function(d){stepVol(d);},function(s){stepVol(s>0?-1:1);});
 
-applyVol(); paintBar(); v.play().catch(function(){});
-window.__state=function(){return {ch:ch,vol:vol,volReal:+v.volume.toFixed(2),muted:v.muted,dead:!!CHANNELS[ch].dead,
-  paused:v.paused,src:v.getAttribute('src'),snow:snow.classList.contains('on'),
-  barOn:bar.classList.contains('on')};};
+/* start on channel one */
+applyVol(); paintBar();
+(function startFirst(){
+  var c=CHANNELS[0]; ch=0; paintBar();
+  if(c.yt){ loadYT(c); }
+  else { v.style.display=''; v.muted=true; v.play().catch(function(){}); }
+})();
+
+window.__state=function(){
+  var c=CHANNELS[ch], yt=null;
+  if(ytReady()){ try{ yt={state:ytPlayer.getPlayerState(), vid:(ytPlayer.getVideoData()||{}).video_id,
+                         title:(ytPlayer.getVideoData()||{}).title, t:+ytPlayer.getCurrentTime().toFixed(1)}; }catch(e){} }
+  return {ch:ch,vol:vol,volReal:+v.volume.toFixed(2),muted:!soundOn,dead:!!c.dead,
+    kind:c.yt?'yt':(c.src?'file':'dead'), paused:v.paused, src:v.getAttribute('src'),
+    snow:snow.classList.contains('on'), barOn:bar.classList.contains('on'), yt:yt, t:window.__t};
+};
 </script></body></html>
