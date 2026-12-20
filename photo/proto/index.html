@@ -11,8 +11,9 @@
      background:radial-gradient(120% 95% at 50% 42%, rgba(0,0,0,0) 38%, rgba(12,6,2,.55) 78%, rgba(6,3,1,.85) 100%)}
 
   /* the tube: masked to the photograph's own glass outline */
-  #glass{position:absolute;transform-origin:0 0;background:#000;overflow:hidden;cursor:pointer}
-  #hole{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  #glass{position:absolute;transform-origin:0 0;background:#000;overflow:hidden;cursor:pointer;
+     -webkit-mask-image:url(tube-mask.png);mask-image:url(tube-mask.png);
+     -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
   #yt{position:absolute;inset:0;z-index:1;pointer-events:none}
   #glass video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
      transform:scale(1.02);pointer-events:none}
@@ -73,7 +74,6 @@
       controlslist="nodownload noplaybackrate noremoteplayback"></video>
     <div id="yt"></div>
     <div class="snow" id="snow"></div>
-    <img id="hole" src="tube-hole.png" alt="">
     <div class="scan"></div><div class="vig"></div><div class="gloss"></div>
     <div class="roll" id="roll"></div>
     <div id="bar">
@@ -161,7 +161,8 @@ function sizeYT(){
   var w=Math.round(gr.width), h=Math.round(gr.height);
   var f=document.getElementById('ytframe');
   if(!f) return;
-  var vw=Math.max(w, h*16/9), vh=Math.max(h, w*9/16);
+  var M=1.18;                       // oversize so the player's own letterbox stays outside the tube
+  var vh=Math.max(h*M, w*M*9/16), vw=vh*16/9;
   f.style.position='absolute'; f.style.width=vw+'px'; f.style.height=vh+'px';
   f.style.left=((w-vw)/2)+'px'; f.style.top=((h-vh)/2)+'px';
   var ifr=f.querySelector('iframe');
