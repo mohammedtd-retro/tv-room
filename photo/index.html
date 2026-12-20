@@ -347,6 +347,23 @@ window.__state=function(){
     snow:snow.classList.contains('on'), barOn:bar.classList.contains('on'), yt:yt, t:window.__t};
 };
 
+/* ---------- only the visible room plays ---------- */
+function pausePic(){
+  var c=CHANNELS[ch];
+  if(c.yt){ if(ytReady()){ try{ ytPlayer.pauseVideo(); }catch(e){} } }
+  else if(c.src){ try{ v.pause(); }catch(e){} }
+}
+function resumePic(){
+  var c=CHANNELS[ch];
+  if(c.yt){ if(ytReady()){ try{ ytPlayer.playVideo(); }catch(e){} } }
+  else if(c.src){ try{ v.play().catch(function(){}); }catch(e){} }
+}
+addEventListener('message',function(e){
+  var d=e.data||{};
+  if(d.type!=='tvroom:visible') return;
+  if(d.visible){ resumePic(); } else { pausePic(); }
+});
+
 /* ---------- shared state across the two rooms ---------- */
 (function(){
   var last='';
