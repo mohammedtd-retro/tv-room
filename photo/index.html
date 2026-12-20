@@ -59,6 +59,10 @@
   #bar.on{opacity:1}
   #bar .row{display:flex;align-items:center;gap:6px;margin-top:3px;direction:ltr;height:11px}
   #bar .lbl{opacity:.72;font-size:8px;min-width:19px}
+  #bar .cnt{font-size:9px;opacity:.9;letter-spacing:.06em;margin-left:3px}
+  .knobhint{position:absolute;transform:translate(-50%,0);pointer-events:none;white-space:nowrap;
+     color:#f6e9c6;font:600 clamp(12px,1.15vw,20px)/1 "Amiri","Scheherazade New",Georgia,serif;letter-spacing:.04em;
+     text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 14px rgba(255,214,150,.35);opacity:0;transition:opacity .6s}
   #bar .segs{display:flex;gap:2px}
   #bar .seg{width:7px;height:9px;background:rgba(246,233,198,.24);box-shadow:inset 0 0 0 1px rgba(246,233,198,.25)}
   #bar .seg.lit{background:#f6e9c6;box-shadow:0 0 6px rgba(255,225,170,.75)}
@@ -89,13 +93,14 @@
     <div class="scan"></div><div class="vig"></div><div class="gloss"></div>
     <div class="roll" id="roll"></div>
     <div id="bar">
-      <div class="row"><span class="lbl">CH</span><div class="segs" id="segsCh"></div></div>
+      <div class="row"><span class="lbl">CH</span><div class="segs" id="segsCh"></div><span class="cnt" id="cnt">1/8</span></div>
       <div class="row"><span class="lbl">VOL</span><div class="segs" id="segsVol"></div></div>
       <div class="row col"><span class="lbl">COL</span><div class="segs" id="segsCol"></div></div>
     </div>
   </div>
   <div class="ring" id="ringCh"></div><button class="hot" id="hotCh" aria-label="مفتاح القنوات"></button>
   <div class="ring" id="ringVol"></div><button class="hot" id="hotVol" aria-label="مفتاح الصوت"></button>
+  <div class="knobhint" id="hintCh">القنوات</div><div class="knobhint" id="hintVol">الصوت</div>
   <div id="mast"><small>١٩٥٣ &mdash; ١٩٩٩</small>غرفة التلفاز القديم</div>
 </div>
 <script>
@@ -138,10 +143,15 @@ function place(){
   ['ch','vol'].forEach(function(k){
     var K=KNOB[k], cx=V.ox+K[0]*NAT.w/3733*V.s, cy=V.oy+K[1]*NAT.h/2489*V.s;
     var r=K[2]*NAT.w/3733*V.s;
+    var R=r*1.9;                                  // the click target is bigger than the knob
     var hot=document.getElementById('hot'+k[0].toUpperCase()+k.slice(1));
     var ring=document.getElementById('ring'+k[0].toUpperCase()+k.slice(1));
-    [hot,ring].forEach(function(e){e.style.left=(cx-r)+'px';e.style.top=(cy-r)+'px';
-      e.style.width=(2*r)+'px';e.style.height=(2*r)+'px';});
+    hot.style.left=(cx-R)+'px'; hot.style.top=(cy-R)+'px';
+    hot.style.width=(2*R)+'px'; hot.style.height=(2*R)+'px';
+    ring.style.left=(cx-r)+'px'; ring.style.top=(cy-r)+'px';
+    ring.style.width=(2*r)+'px'; ring.style.height=(2*r)+'px';
+    var lab=document.getElementById('hint'+k[0].toUpperCase()+k.slice(1));
+    if(lab){ lab.style.left=cx+'px'; lab.style.top=(cy+r*1.9)+'px'; }
   });
   window.__glass=[Math.round(bw),Math.round(bh)];
 }
@@ -166,6 +176,8 @@ var COLOUR=5, COLV=10, colSent=5;   // 0..10 -> colour 0..200, 5 = neutral
 
 function drawSegs(box,n,lit){var h='';for(var i=0;i<n;i++)h+='<span class="seg'+(i<lit?' lit':'')+'"></span>';box.innerHTML=h;}
 function paintBar(){
+  var cnt=document.getElementById('cnt');
+  if(cnt) cnt.textContent=(ch+1)+'/'+CHANNELS.length;
   drawSegs(segsCh,CHANNELS.length,ch+1);
   drawSegs(segsVol,VOLMAX,vol);
   drawSegs(segsCol,COLV+1,COLOUR+1);
@@ -332,6 +344,19 @@ wireKnob('hotVol','ringVol',function(d){stepVol(d);},function(s){stepVol(s>0?-1:
 
 /* start on channel one */
 applyVol(); applyColour(); paintBar();
+/* first look: show what the set has and that the two knobs are live */
+function introduce(){
+  showBar();
+  var ch=document.getElementById('hintCh'), vo=document.getElementById('hintVol');
+  var rc=document.getElementById('ringCh'), rv=document.getElementById('ringVol');
+  [ch,vo,rc,rv].forEach(function(e){ if(e) e.classList.add('on'); });
+  clearTimeout(window.__intro);
+  window.__intro=setTimeout(function(){
+    [ch,vo,rc,rv].forEach(function(e){ if(e) e.classList.remove('on'); });
+  },4200);
+}
+setTimeout(introduce, 700);
+document.addEventListener('pointerdown', function(){ clearTimeout(window.__intro); }, {once:true});
 (function startFirst(){
   var c=CHANNELS[0]; ch=0; paintBar();
   if(c.yt){ loadYT(c); }
